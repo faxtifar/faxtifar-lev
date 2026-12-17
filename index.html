@@ -11,8 +11,13 @@
         :root { --ink:#1d1b19; --ink-soft:#2c2925; --paper:#f2eee6; --paper-deep:#e7e0d4; --line:#c9c0b2; --muted:#716a61; --coral:#e85d45; --coral-dark:#b83f2e; --teal:#245f59; --yellow:#e4b64f; --display:'Syne', sans-serif; --mono:'DM Mono', monospace; }
         * { margin:0; padding:0; box-sizing:border-box; }
         html { scroll-behavior:smooth; }
-        body { background:var(--paper); color:var(--ink); font-family:var(--display); line-height:1.55; overflow-x:hidden; min-height:100vh; }
+        body { background:var(--paper); color:var(--ink); font-family:var(--display); line-height:1.55; overflow-x:hidden; min-height:100vh; transition:background .35s ease,color .35s ease; }
         body::before { content:""; position:fixed; inset:0; pointer-events:none; z-index:0; opacity:.26; background-image:radial-gradient(rgba(29,27,25,.3) .55px, transparent .55px); background-size:5px 5px; mix-blend-mode:multiply; }
+        html[data-theme="dark"] { --ink:#f1ede4; --ink-soft:#282522; --paper:#171615; --paper-deep:#24211e; --line:#4a443c; --muted:#aaa095; --coral:#f06a52; --coral-dark:#d4543f; --teal:#6bb5a6; --yellow:#e7bd58; color-scheme:dark; }
+        html[data-theme="dark"] body::before { background-image:radial-gradient(rgba(242,238,230,.16) .55px, transparent .55px); mix-blend-mode:screen; opacity:.18; }
+        html[data-theme="dark"] nav { background:rgba(23,22,21,.9); }
+        html[data-theme="dark"] .project-card { background:rgba(255,255,255,.035); }
+        html[data-theme="dark"] .project-card:hover { background:var(--paper-deep); }
         .content { position:relative; z-index:10; }
         .particles-container { position:fixed; inset:0; z-index:1; pointer-events:none; overflow:hidden; opacity:.14; }
         .particle { position:absolute; width:5px; height:5px; background:var(--coral); border-radius:0; opacity:.45; animation:fall linear infinite; box-shadow:none; }
@@ -29,6 +34,9 @@
         .nav-links a { color:var(--muted); text-decoration:none; font:500 .72rem var(--mono); text-transform:uppercase; letter-spacing:.07em; transition:color .2s ease; }
         .nav-links a:hover { color:var(--coral)!important; }
         .nav-links a[style] { color:var(--coral)!important; }
+        .theme-toggle { display:inline-flex; align-items:center; gap:.4rem; min-height:32px; margin-right:3.2rem; padding:.35rem .55rem; border:1px solid var(--line); background:transparent; color:var(--muted); font:500 .64rem var(--mono); text-transform:uppercase; letter-spacing:.04em; cursor:pointer; transition:color .2s ease,border-color .2s ease,background .2s ease,transform .2s ease; }
+        .theme-toggle:hover { color:var(--ink); border-color:var(--coral); background:rgba(232,93,69,.1); transform:translateY(-2px); }
+        .theme-toggle .theme-icon { color:var(--yellow); font-size:.9rem; line-height:1; }
 
         .burger-menu { position:fixed; top:1rem; right:1rem; z-index:200; width:43px; height:43px; background:var(--ink); border:1px solid var(--ink); border-radius:50%; cursor:pointer; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:4px; box-shadow:4px 4px 0 var(--coral); }
         .burger-menu:hover { transform:translate(2px,2px); box-shadow:2px 2px 0 var(--coral); }
@@ -199,6 +207,18 @@
             .custom-cursor.is-hovering { width:34px; height:34px; background:rgba(232,93,69,.14); border-color:var(--coral-dark); }
         }
 </style>
+<script>
+    (() => {
+        try {
+            const savedTheme = localStorage.getItem('faxtifar-theme');
+            if (savedTheme === 'dark' || savedTheme === 'light') {
+                document.documentElement.dataset.theme = savedTheme;
+            }
+        } catch (error) {
+            // Ignore storage restrictions and keep the default light theme.
+        }
+    })();
+</script>
 </head>
 <body>
     <!-- Particles Background -->
@@ -259,6 +279,10 @@
                     <a href="ai-lab.html" style="color: #60a5fa; font-weight: 700;">AI Lab</a>
                     <a href="#contact">Contact</a>
                 </div>
+                <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark theme" aria-pressed="false">
+                    <span class="theme-icon" aria-hidden="true">☾</span>
+                    <span class="theme-label">Dark</span>
+                </button>
             </div>
         </nav>
 
@@ -505,6 +529,27 @@
             link.addEventListener('click', () => {
                 setMenuState(false);
             });
+        });
+
+        // ===== LIGHT / DARK THEME =====
+        const themeToggle = document.getElementById('themeToggle');
+        const applyTheme = (theme) => {
+            const isDark = theme === 'dark';
+            document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
+            themeToggle.setAttribute('aria-pressed', String(isDark));
+            themeToggle.setAttribute('aria-label', isDark ? 'Switch to light theme' : 'Switch to dark theme');
+            themeToggle.querySelector('.theme-icon').textContent = isDark ? '☀' : '☾';
+            themeToggle.querySelector('.theme-label').textContent = isDark ? 'Light' : 'Dark';
+            try {
+                localStorage.setItem('faxtifar-theme', isDark ? 'dark' : 'light');
+            } catch (error) {
+                // Keep the current theme for this visit if storage is unavailable.
+            }
+        };
+
+        applyTheme(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
+        themeToggle.addEventListener('click', () => {
+            applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
         });
 
         // ===== AI ASSISTANT =====
