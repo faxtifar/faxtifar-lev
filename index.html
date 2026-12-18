@@ -18,6 +18,7 @@
         html[data-theme="dark"] nav { background:rgba(23,22,21,.9); }
         html[data-theme="dark"] .project-card { background:rgba(255,255,255,.035); }
         html[data-theme="dark"] .project-card:hover { background:var(--paper-deep); }
+        html.theme-transition, html.theme-transition body, html.theme-transition body * { transition-property:background-color,color,border-color,box-shadow !important; transition-duration:.38s !important; transition-timing-function:ease !important; }
         .content { position:relative; z-index:10; }
         .particles-container { position:fixed; inset:0; z-index:1; pointer-events:none; overflow:hidden; opacity:.14; }
         .particle { position:absolute; width:5px; height:5px; background:var(--coral); border-radius:0; opacity:.45; animation:fall linear infinite; box-shadow:none; }
@@ -533,8 +534,13 @@
 
         // ===== LIGHT / DARK THEME =====
         const themeToggle = document.getElementById('themeToggle');
-        const applyTheme = (theme) => {
+        let themeTransitionTimer;
+        const applyTheme = (theme, animate = true) => {
             const isDark = theme === 'dark';
+            if (animate) {
+                document.documentElement.classList.add('theme-transition');
+                clearTimeout(themeTransitionTimer);
+            }
             document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
             themeToggle.setAttribute('aria-pressed', String(isDark));
             themeToggle.setAttribute('aria-label', isDark ? 'Switch to light theme' : 'Switch to dark theme');
@@ -545,9 +551,14 @@
             } catch (error) {
                 // Keep the current theme for this visit if storage is unavailable.
             }
+            if (animate) {
+                themeTransitionTimer = setTimeout(() => {
+                    document.documentElement.classList.remove('theme-transition');
+                }, 420);
+            }
         };
 
-        applyTheme(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
+        applyTheme(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light', false);
         themeToggle.addEventListener('click', () => {
             applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
         });
